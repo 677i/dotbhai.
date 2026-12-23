@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dotbhai | مولّد يوزرات رباعية</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d1117;color:#f1f5f9;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;display:grid;place-items:center;padding:20px}
+main{width:min(560px,100%);background:#161b22;border:1px solid #30363d;border-radius:20px;padding:24px;box-shadow:0 18px 50px #0006}
+h1{margin:0 0 8px;font-size:25px}p{color:#9ca3af;margin:0 0 22px;line-height:1.7}
+label{display:block;margin:16px 0 8px;color:#d1d5db;font-weight:600}
+select,input,button{font:inherit;border-radius:11px;padding:12px;border:1px solid #3b4451;background:#0d1117;color:#f8fafc;width:100%}
+button{background:#5865f2;border:0;font-weight:700;cursor:pointer;margin-top:16px}button.secondary{background:#252d38;border:1px solid #3b4451}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px}.results{margin-top:20px;background:#0d1117;border:1px solid #30363d;border-radius:12px;padding:12px;min-height:130px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.item{direction:ltr;text-align:center;padding:10px;background:#1c2430;border-radius:8px;font-family:ui-monospace,monospace;font-size:18px;cursor:pointer}
+.note{font-size:12px;margin-top:12px;color:#9ca3af}
+@media(max-width:420px){.controls{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>Dotbhai — مولّد اليوزرات الرباعية</h1>
+<p>ولّد اقتراحات من 4 خانات تبدأ بحرف إنجليزي. اضغط على أي يوزر لنسخه.</p>
+<div class="controls">
+<div><label for="kind">نوع الخانات</label><select id="kind"><option value="letters">حروف فقط</option><option value="mix">حروف وأرقام</option></select></div>
+<div><label for="amount">عدد الاقتراحات</label><select id="amount"><option>20</option><option selected>50</option><option>100</option><option>200</option><option>500</option></select></div>
+</div>
+<button id="generate">توليد يوزرات</button>
+<div id="results" class="results" aria-live="polite"></div>
+<button class="secondary" id="copy">نسخ الكل</button>
+<p class="note">هذه الأداة تولّد اقتراحات فقط ولا تفحص توفر اليوزر في ديسكورد.</p>
+</main>
+<script>
+const letters="abcdefghijklmnopqrstuvwxyz", digits="0123456789";
+const results=document.getElementById("results");
+function make(){
+ const chars=document.getElementById("kind").value==="mix"?letters+digits:letters;
+ const n=Number(document.getElementById("amount").value), seen=new Set();
+ while(seen.size<n){
+   let s=letters[Math.floor(Math.random()*letters.length)];
+   for(let i=1;i<4;i++) s+=chars[Math.floor(Math.random()*chars.length)];
+   seen.add(s);
+ }
+ results.replaceChildren();
+ [...seen].forEach(s=>{
+   const el=document.createElement("button");el.type="button";el.className="item";el.textContent=s;
+   el.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(s);el.textContent="تم النسخ ✓";setTimeout(()=>el.textContent=s,900)}catch{el.textContent=s}});
+   results.append(el);
+ });
+}
+document.getElementById("generate").addEventListener("click",make);
+document.getElementById("copy").addEventListener("click",async()=>{
+ const all=[...results.children].map(x=>x.textContent).join("\n");
+ try{await navigator.clipboard.writeText(all);document.getElementById("copy").textContent="تم نسخ الكل ✓";setTimeout(()=>document.getElementById("copy").textContent="نسخ الكل",1200)}
+ catch{alert("تعذر النسخ التلقائي. اضغط على اليوزرات لنسخها واحدًا واحدًا.")}
+});
+make();
+</script>
+</body>
+</html>
